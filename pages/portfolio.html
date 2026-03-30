@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinPulse — Portfolio</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="grain"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span class="brand-icon">◈</span><span class="brand-name">FinPulse</span></div>
+  <nav class="sidebar-nav">
+    <a href="../index.html" class="nav-item"><span class="nav-icon">⬡</span><span class="nav-label">Overview</span></a>
+    <a href="portfolio.html" class="nav-item active"><span class="nav-icon">◈</span><span class="nav-label">Portfolio</span></a>
+    <a href="market.html" class="nav-item"><span class="nav-icon">▣</span><span class="nav-label">Markets</span></a>
+    <a href="analytics.html" class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Analytics</span></a>
+    <a href="transactions.html" class="nav-item"><span class="nav-icon">⊞</span><span class="nav-label">Transactions</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">ZK</div>
+      <div class="user-info"><div class="user-name">Zeeshan K.</div><div class="user-role">Pro Investor</div></div>
+      <div class="status-dot"></div>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="page-title"><h1>Portfolio</h1><p>All holdings & allocation</p></div>
+    </div>
+    <div class="topbar-right">
+      <div class="market-ticker" id="ticker"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn"><span>🔔</span><span class="badge">3</span></button>
+        <button class="icon-btn">⚙</button>
+      </div>
+    </div>
+  </header>
+  <div class="dashboard-body">
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--accent:#00FFB2">
+        <div class="kpi-label">Total Value</div>
+        <div class="kpi-value" data-target="144687.12" data-prefix="$">$0</div>
+        <div class="kpi-delta positive">▲ 10 holdings</div>
+      </div>
+      <div class="kpi-card" style="--accent:#4D9FFF">
+        <div class="kpi-label">Total Cost Basis</div>
+        <div class="kpi-value" data-target="122450.00" data-prefix="$">$0</div>
+        <div class="kpi-delta positive">▲ Invested capital</div>
+      </div>
+      <div class="kpi-card" style="--accent:#FFD700">
+        <div class="kpi-label">Unrealized Gain</div>
+        <div class="kpi-value" data-target="22237.12" data-prefix="+$">$0</div>
+        <div class="kpi-delta positive">▲ +18.2% overall</div>
+      </div>
+      <div class="kpi-card" style="--accent:#FF6B6B">
+        <div class="kpi-label">Realized P&L (YTD)</div>
+        <div class="kpi-value" data-target="8640.00" data-prefix="+$">$0</div>
+        <div class="kpi-delta positive">▲ Closed positions</div>
+      </div>
+    </section>
+
+    <section class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <div><div class="chart-title">Holdings Distribution</div><div class="chart-sub">Portfolio weight by value</div></div>
+        </div>
+        <div style="position:relative;height:220px;width:100%">
+          <canvas id="portfolioBarChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">By Type</div><div class="chart-sub">Asset class split</div></div>
+        </div>
+        <div style="position:relative;height:160px;width:100%">
+          <canvas id="typeDonut"></canvas>
+        </div>
+        <div class="alloc-legend" id="typeDonutLegend"></div>
+      </div>
+    </section>
+
+    <div class="chart-card" style="animation-delay:0.3s">
+      <div class="chart-header">
+        <div><div class="chart-title">All Holdings</div><div class="chart-sub">Click column headers to sort</div></div>
+        <div class="tx-filters" id="portfolioFilters">
+          <button class="pill active" data-filter="all">All</button>
+          <button class="pill" data-filter="stock">Stocks</button>
+          <button class="pill" data-filter="etf">ETFs</button>
+          <button class="pill" data-filter="crypto">Crypto</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="asset-table">
+          <thead>
+            <tr>
+              <th data-sort="name">Asset ↕</th>
+              <th>Type</th>
+              <th data-sort="qty">Qty ↕</th>
+              <th data-sort="price">Price ↕</th>
+              <th data-sort="cost">Cost ↕</th>
+              <th data-sort="val">Value ↕</th>
+              <th data-sort="chg">Day ↕</th>
+              <th data-sort="gain">Gain ↕</th>
+            </tr>
+          </thead>
+          <tbody id="assetTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../js/data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Chart.defaults.color = '#8896B3';
+  Chart.defaults.font.family = "'DM Mono', monospace";
+
+  const barCtx = document.getElementById('portfolioBarChart');
+  if (barCtx) {
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: FP.assets.map(a => a.sym),
+        datasets: [
+          { label: 'Market Value', data: FP.assets.map(a => a.val), backgroundColor: 'rgba(0,255,178,0.6)', borderRadius: 6 },
+          { label: 'Cost Basis',   data: FP.assets.map(a => a.cost * a.qty), backgroundColor: 'rgba(77,159,255,0.3)', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: { duration: 900, delay: c => c.dataIndex * 60 },
+        plugins: {
+          legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10, color: '#8896B3', font: { size: 10 } } },
+          tooltip: { backgroundColor: '#111620', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: c => ` ${c.dataset.label}: $${c.parsed.y.toLocaleString()}` } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#4A5568', font: { size: 11 } } },
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4A5568', font: { size: 10 }, callback: v => '$' + (v/1000).toFixed(0) + 'K' } }
+        }
+      }
+    });
+  }
+
+  const typeEl = document.getElementById('typeDonut');
+  if (typeEl) {
+    const types = ['Stock','ETF','Crypto'];
+    const typeVals = types.map(t => FP.assets.filter(a=>a.type===t).reduce((s,a)=>s+a.val,0));
+    const typeColors = ['#4D9FFF','#00FFB2','#FFD700'];
+    new Chart(typeEl, {
+      type: 'doughnut',
+      data: { labels: types, datasets: [{ data: typeVals, backgroundColor: typeColors, borderWidth: 0, hoverOffset: 8 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '68%', animation: { duration: 1000 },
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: '#111620', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: c => ` ${c.label}: $${c.parsed.toLocaleString()}` } } }
+      }
+    });
+    document.getElementById('typeDonutLegend').innerHTML = types.map((t,i) =>
+      `<div class="alloc-item"><div class="alloc-dot" style="background:${typeColors[i]}"></div>${t}: <span style="color:#fff;margin-left:2px">$${(typeVals[i]/1000).toFixed(1)}K</span></div>`
+    ).join('');
+  }
+});
+</script>
+</body>
+</html>

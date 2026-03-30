@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinPulse — Financial Analytics</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">FinPulse</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="nav-item active" data-page="overview">
+        <span class="nav-icon">⬡</span><span class="nav-label">Overview</span>
+      </a>
+      <a href="pages/portfolio.html" class="nav-item" data-page="portfolio">
+        <span class="nav-icon">◈</span><span class="nav-label">Portfolio</span>
+      </a>
+      <a href="pages/market.html" class="nav-item" data-page="market">
+        <span class="nav-icon">▣</span><span class="nav-label">Markets</span>
+      </a>
+      <a href="pages/analytics.html" class="nav-item" data-page="analytics">
+        <span class="nav-icon">◎</span><span class="nav-label">Analytics</span>
+      </a>
+      <a href="pages/transactions.html" class="nav-item" data-page="transactions">
+        <span class="nav-icon">⊞</span><span class="nav-label">Transactions</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar">ZK</div>
+        <div class="user-info">
+          <div class="user-name">Zeeshan K.</div>
+          <div class="user-role">Pro Investor</div>
+        </div>
+        <div class="status-dot"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="page-title">
+          <h1>Overview</h1>
+          <p>Monday, 30 March 2026</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="market-ticker" id="ticker"></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Notifications">
+            <span>🔔</span><span class="badge">3</span>
+          </button>
+          <button class="icon-btn" title="Settings">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Body -->
+    <div class="dashboard-body">
+
+      <!-- KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card" style="--accent:#00FFB2">
+          <div class="kpi-label">Total Portfolio</div>
+          <div class="kpi-value" data-target="284750.40" data-prefix="$">$0</div>
+          <div class="kpi-delta positive">▲ 12.4% this month</div>
+          <div class="kpi-sparkline"><canvas id="spark1"></canvas></div>
+        </div>
+        <div class="kpi-card" style="--accent:#4D9FFF">
+          <div class="kpi-label">Today's P&L</div>
+          <div class="kpi-value" data-target="3842.90" data-prefix="+$">$0</div>
+          <div class="kpi-delta positive">▲ 1.37% vs yesterday</div>
+          <div class="kpi-sparkline"><canvas id="spark2"></canvas></div>
+        </div>
+        <div class="kpi-card" style="--accent:#FF6B6B">
+          <div class="kpi-label">Risk Exposure</div>
+          <div class="kpi-value" data-target="18.7" data-suffix="%">0%</div>
+          <div class="kpi-delta negative">▼ Moderate risk level</div>
+          <div class="kpi-sparkline"><canvas id="spark3"></canvas></div>
+        </div>
+        <div class="kpi-card" style="--accent:#FFD700">
+          <div class="kpi-label">Sharpe Ratio</div>
+          <div class="kpi-value" data-target="2.34">0</div>
+          <div class="kpi-delta positive">▲ Above benchmark</div>
+          <div class="kpi-sparkline"><canvas id="spark4"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Main Charts Row -->
+      <section class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Portfolio Performance</div>
+              <div class="chart-sub">12-month rolling return</div>
+            </div>
+            <div class="chart-controls">
+              <button class="pill active" onclick="switchPerf(this,'1M')">1M</button>
+              <button class="pill" onclick="switchPerf(this,'3M')">3M</button>
+              <button class="pill" onclick="switchPerf(this,'6M')">6M</button>
+              <button class="pill" onclick="switchPerf(this,'1Y')">1Y</button>
+            </div>
+          </div>
+          <div style="position:relative;height:260px;width:100%">
+            <canvas id="perfChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Allocation</div>
+              <div class="chart-sub">By asset class</div>
+            </div>
+          </div>
+          <div style="position:relative;height:180px;width:100%">
+            <canvas id="allocChart"></canvas>
+          </div>
+          <div class="alloc-legend" id="allocLegend"></div>
+        </div>
+      </section>
+
+      <!-- Lower Row -->
+      <section class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Monthly Returns</div>
+            <div class="chart-sub">vs S&P 500 benchmark</div>
+          </div>
+          <div style="position:relative;height:200px;width:100%">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Sector Exposure</div>
+            <div class="chart-sub">Radar overview</div>
+          </div>
+          <div style="position:relative;height:200px;width:100%">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Top Holdings</div>
+            <div class="chart-sub">By weight</div>
+          </div>
+          <div class="holdings-list" id="holdingsList"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

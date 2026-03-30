@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinPulse — Analytics</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="grain"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span class="brand-icon">◈</span><span class="brand-name">FinPulse</span></div>
+  <nav class="sidebar-nav">
+    <a href="../index.html" class="nav-item"><span class="nav-icon">⬡</span><span class="nav-label">Overview</span></a>
+    <a href="portfolio.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Portfolio</span></a>
+    <a href="market.html" class="nav-item"><span class="nav-icon">▣</span><span class="nav-label">Markets</span></a>
+    <a href="analytics.html" class="nav-item active"><span class="nav-icon">◎</span><span class="nav-label">Analytics</span></a>
+    <a href="transactions.html" class="nav-item"><span class="nav-icon">⊞</span><span class="nav-label">Transactions</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">ZK</div>
+      <div class="user-info"><div class="user-name">Zeeshan K.</div><div class="user-role">Pro Investor</div></div>
+      <div class="status-dot"></div>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="page-title"><h1>Analytics</h1><p>Performance metrics & risk analysis</p></div>
+    </div>
+    <div class="topbar-right">
+      <div class="market-ticker" id="ticker"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn"><span>🔔</span><span class="badge">3</span></button>
+        <button class="icon-btn">⚙</button>
+      </div>
+    </div>
+  </header>
+  <div class="dashboard-body">
+
+    <div class="chart-card" style="animation-delay:0.05s">
+      <div class="chart-header">
+        <div><div class="chart-title">Performance Metrics</div><div class="chart-sub">12-month rolling statistics</div></div>
+        <span class="tag tag-green" style="font-size:12px;padding:4px 12px">Outperforming ▲</span>
+      </div>
+      <div class="stat-grid" id="analyticsStats"></div>
+    </div>
+
+    <div class="analytics-row">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Cumulative Returns</div><div class="chart-sub">vs S&P 500 benchmark</div></div>
+        </div>
+        <div style="position:relative;height:240px;width:100%">
+          <canvas id="cumReturnChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Monthly Volatility</div><div class="chart-sub">30-day rolling std deviation</div></div>
+        </div>
+        <div style="position:relative;height:240px;width:100%">
+          <canvas id="volChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-row">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Drawdown Analysis</div><div class="chart-sub">Peak-to-trough decline</div></div>
+        </div>
+        <div style="position:relative;height:220px;width:100%">
+          <canvas id="drawdownChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div><div class="chart-title">Sector Exposure</div><div class="chart-sub">Allocation radar</div></div>
+        </div>
+        <div style="position:relative;height:220px;width:100%">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="animation-delay:0.4s">
+      <div class="chart-header">
+        <div><div class="chart-title">Risk Score</div><div class="chart-sub">Composite risk assessment</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:40px;padding:16px 0;flex-wrap:wrap">
+        <div style="flex:0 0 200px">
+          <div style="position:relative;height:180px;width:200px">
+            <canvas id="riskGauge"></canvas>
+          </div>
+        </div>
+        <div style="flex:2;min-width:280px">
+          <div style="display:flex;flex-direction:column;gap:14px" id="riskBars"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+<script src="../js/data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const riskItems = [
+    ['Market Risk', 62, '#4D9FFF'],['Concentration Risk', 44, '#FFD700'],
+    ['Liquidity Risk', 28, '#00FFB2'],['Currency Risk', 38, '#C084FC'],['Overall Risk', 43, '#FF6B6B'],
+  ];
+  document.getElementById('riskBars').innerHTML = riskItems.map(([l,v,c]) => `
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-family:var(--font-mono);margin-bottom:6px">
+        <span style="color:var(--text-secondary)">${l}</span>
+        <span style="color:${c};font-weight:600">${v}/100</span>
+      </div>
+      <div style="width:100%;height:6px;background:rgba(255,255,255,0.06);border-radius:3px">
+        <div style="width:0%;height:100%;background:${c};border-radius:3px;transition:width 1.2s ease" data-w="${v}"></div>
+      </div>
+    </div>`).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('[data-w]').forEach(b => { b.style.width = b.dataset.w + '%'; });
+  }, 400);
+
+  const gaugeEl = document.getElementById('riskGauge');
+  if (gaugeEl) {
+    new Chart(gaugeEl, {
+      type: 'doughnut',
+      data: { datasets: [{ data: [43,57], backgroundColor: ['#FF6B6B','rgba(255,255,255,0.05)'], borderWidth: 0, circumference: 270, rotation: 225 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '75%',
+        animation: { animateRotate: true, duration: 1200 },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } }
+      },
+      plugins: [{
+        id: 'centerText',
+        afterDraw(chart) {
+          const { ctx, width, height } = chart; ctx.save();
+          ctx.font = "700 28px 'DM Mono', monospace"; ctx.fillStyle = '#FF6B6B';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('43', width/2, height/2 - 8);
+          ctx.font = "400 11px 'DM Mono', monospace"; ctx.fillStyle = '#8896B3';
+          ctx.fillText('MODERATE', width/2, height/2 + 16); ctx.restore();
+        }
+      }]
+    });
+  }
+});
+</script>
+</body>
+</html>

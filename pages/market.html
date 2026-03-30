@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinPulse — Markets</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="grain"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span class="brand-icon">◈</span><span class="brand-name">FinPulse</span></div>
+  <nav class="sidebar-nav">
+    <a href="../index.html" class="nav-item"><span class="nav-icon">⬡</span><span class="nav-label">Overview</span></a>
+    <a href="portfolio.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Portfolio</span></a>
+    <a href="market.html" class="nav-item active"><span class="nav-icon">▣</span><span class="nav-label">Markets</span></a>
+    <a href="analytics.html" class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Analytics</span></a>
+    <a href="transactions.html" class="nav-item"><span class="nav-icon">⊞</span><span class="nav-label">Transactions</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">ZK</div>
+      <div class="user-info"><div class="user-name">Zeeshan K.</div><div class="user-role">Pro Investor</div></div>
+      <div class="status-dot"></div>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="page-title"><h1>Markets</h1><p>Live market overview</p></div>
+    </div>
+    <div class="topbar-right">
+      <div class="market-ticker" id="ticker"></div>
+      <div class="topbar-actions">
+        <button class="icon-btn"><span>🔔</span><span class="badge">3</span></button>
+        <button class="icon-btn">⚙</button>
+      </div>
+    </div>
+  </header>
+  <div class="dashboard-body">
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--accent:#00FFB2">
+        <div class="kpi-label">S&P 500</div>
+        <div class="kpi-value" style="color:var(--accent-green);font-family:var(--font-mono)">5,194.2</div>
+        <div class="kpi-delta positive">▲ +1.12% today</div>
+        <div class="kpi-sparkline"><canvas id="spark1"></canvas></div>
+      </div>
+      <div class="kpi-card" style="--accent:#4D9FFF">
+        <div class="kpi-label">Nasdaq 100</div>
+        <div class="kpi-value" style="color:var(--accent-blue);font-family:var(--font-mono)">18,312.4</div>
+        <div class="kpi-delta positive">▲ +1.86% today</div>
+        <div class="kpi-sparkline"><canvas id="spark2"></canvas></div>
+      </div>
+      <div class="kpi-card" style="--accent:#FFD700">
+        <div class="kpi-label">Bitcoin</div>
+        <div class="kpi-value" style="color:var(--accent-gold);font-family:var(--font-mono)">$67,420</div>
+        <div class="kpi-delta positive">▲ +3.14% today</div>
+        <div class="kpi-sparkline"><canvas id="spark3"></canvas></div>
+      </div>
+      <div class="kpi-card" style="--accent:#FF6B6B">
+        <div class="kpi-label">VIX (Fear Index)</div>
+        <div class="kpi-value" style="color:var(--accent-red);font-family:var(--font-mono)">18.42</div>
+        <div class="kpi-delta negative">▼ Low volatility</div>
+        <div class="kpi-sparkline"><canvas id="spark4"></canvas></div>
+      </div>
+    </section>
+
+    <div class="chart-card" style="animation-delay:0.1s">
+      <div class="chart-header">
+        <div><div class="chart-title">Market Instruments</div><div class="chart-sub">Click to view price chart</div></div>
+      </div>
+      <div class="market-grid" id="marketGrid"></div>
+    </div>
+
+    <div class="chart-card" style="animation-delay:0.2s">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title" id="mktSelectedName">SPY — S&P 500 ETF</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
+            <span id="mktSelectedPrice" style="font-size:24px;font-weight:800;font-family:var(--font-mono);color:var(--accent-green)">$519.42</span>
+            <span class="mkt-chg up" id="mktSelectedChg">▲ +1.12%</span>
+          </div>
+        </div>
+        <div class="chart-controls">
+          <button class="pill active">1D</button>
+          <button class="pill">1W</button>
+          <button class="pill">1M</button>
+        </div>
+      </div>
+      <div style="position:relative;height:260px;width:100%">
+        <canvas id="marketMainChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card" style="animation-delay:0.3s">
+      <div class="chart-header">
+        <div><div class="chart-title">Sector Performance</div><div class="chart-sub">Today's return by sector</div></div>
+      </div>
+      <div id="sectorGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:4px"></div>
+    </div>
+  </div>
+</main>
+<script src="../js/data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sectors = [
+    { name:'Technology', chg:2.14, color:'#00FFB2' },{ name:'Healthcare', chg:0.82, color:'#4D9FFF' },
+    { name:'Finance', chg:1.24, color:'#00FFB2' },{ name:'Energy', chg:-0.56, color:'#FF6B6B' },
+    { name:'Consumer', chg:0.38, color:'#4D9FFF' },{ name:'Real Estate', chg:-1.12, color:'#FF6B6B' },
+    { name:'Utilities', chg:0.14, color:'#8896B3' },{ name:'Materials', chg:-0.34, color:'#FF6B6B' },
+    { name:'Industrials', chg:0.96, color:'#00FFB2' },{ name:'Comm. Services', chg:1.68, color:'#00FFB2' },
+    { name:'Crypto', chg:3.42, color:'#FFD700' },{ name:'Commodities', chg:0.58, color:'#4D9FFF' },
+  ];
+  const sg = document.getElementById('sectorGrid');
+  if (sg) {
+    sg.innerHTML = sectors.map((s,i) => `
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-left:3px solid ${s.color};
+        border-radius:10px;padding:12px 14px;animation:slideUp 0.4s ease ${i*0.04}s both;cursor:default;
+        transition:background 0.2s" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='rgba(255,255,255,0.03)'">
+        <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.05em">${s.name}</div>
+        <div style="font-size:20px;font-weight:800;font-family:var(--font-mono);color:${s.color};margin-top:4px">${s.chg>=0?'+':''}${s.chg}%</div>
+      </div>`).join('');
+  }
+});
+</script>
+</body>
+</html>
